@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autopsy CyberShield — محاكي الحماية والتشفير</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- الشريط العلوي -->
+    <header class="navbar">
+        <div class="logo-area">
+            <span class="shield-icon">🛡️</span>
+            <div>
+                <h1>Autopsy CyberShield</h1>
+                <p>Malware Prevention & Encryption Simulator</p>
+            </div>
+        </div>
+        <div id="system-status" class="status-badge status-safe">
+            <span class="dot"></span>
+            <span id="status-text">حالة النظام: آمن ومُحصّن (Protected)</span>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- القسم الأول: الإحصائيات السريعة -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <h3>الملفات المفحوصة</h3>
+                <p id="stat-scanned" class="stat-number">0</p>
+                <span class="stat-sub">بواسطة محرك Autopsy المحاكي</span>
+            </div>
+            <div class="stat-card">
+                <h3>التهديدات المعزولة / المحذوفة</h3>
+                <p id="stat-quarantined" class="stat-number">0</p>
+                <span class="stat-sub">تم التعامل معها بنجاح</span>
+            </div>
+            <div class="stat-card">
+                <h3>حالة الجدار الناري والدرع</h3>
+                <p class="stat-number text-green">نشط 100%</p>
+                <span class="stat-sub">مراقبة مستمرة للبيانات</span>
+            </div>
+        </section>
+
+        <!-- القسم الثاني والثالث: الفحص + التشفير -->
+        <div class="workspace-grid">
+
+            <!-- وحدة محاكاة فحص الفيروسات -->
+            <section class="card scanner-section">
+                <div class="card-header">
+                    <h2>🔍 وحدة فحص الفيروسات (Autopsy Malware Scanner)</h2>
+                    <p>محاكاة فحص المسارات واكتشاف البرمجيات الخبيثة وعزلها</p>
+                </div>
+
+                <div class="scan-controls">
+                    <button id="btn-quick-scan" class="btn btn-primary" onclick="startScan('quick')">⚡ فحص سريع (Quick Scan)</button>
+                    <button id="btn-full-scan" class="btn btn-secondary" onclick="startScan('full')">🖥️ فحص شامل (Full Scan)</button>
+                </div>
+
+                <!-- شريط التقدم ومسار الفحص -->
+                <div id="scan-progress-area" class="progress-area hidden">
+                    <div class="progress-info">
+                        <span id="scan-percent">0%</span>
+                        <span id="scan-path" class="code-font">جاري تهيئة المحرك...</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div id="progress-fill" class="progress-bar-fill"></div>
+                    </div>
+                </div>
+
+                <!-- قائمة التهديدات المكتشفة -->
+                <div id="threats-container" class="threats-box hidden">
+                    <h3>⚠️ تم اكتشاف تهديدات أمنية (<span id="threat-count">0</span>):</h3>
+                    <div id="threats-list"></div>
+                </div>
+
+                <!-- رسالة النظافة بعد الفحص أو الحذف -->
+                <div id="clean-message" class="clean-box hidden">
+                    ✅ النظام نظيف تماماً! لا توجد أي تهديدات نشطة حالياً.
+                </div>
+            </section>
+
+            <!-- وحدة التشفير وفك التشفير -->
+            <section class="card crypto-section">
+                <div class="card-header">
+                    <h2>🔐 مختبر التشفير وفك التشفير (Encryption Lab)</h2>
+                    <p>تأمين النصوص والبيانات الحساسة باستخدام مفتاح سري (Secret Key)</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="crypto-input">النص الأصلي أو النص المشفر:</label>
+                    <textarea id="crypto-input" rows="4" placeholder="اكتب النص المراد تشفيره أو الصق النص المشفر هنا..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="secret-key">المفتاح السري (Secret Key):</label>
+                    <input type="password" id="secret-key" placeholder="أدخل مفتاحاً سرياً (مثال: Cyber2026)">
+                </div>
+
+                <div class="crypto-controls">
+                    <button class="btn btn-primary" onclick="processCrypto('encrypt')">🔒 تشفير النص (Encrypt)</button>
+                    <button class="btn btn-outline" onclick="processCrypto('decrypt')">🔓 فك التشفير (Decrypt)</button>
+                </div>
+
+                <div id="crypto-error" class="error-alert hidden"></div>
+
+                <div class="form-group result-group">
+                    <div class="result-header">
+                        <label for="crypto-output">النتيجة:</label>
+                        <button class="btn-copy" onclick="copyResult()">📋 نسخ النتيجة</button>
+                    </div>
+                    <textarea id="crypto-output" rows="3" readonly placeholder="ستظهر النتيجة هنا..."></textarea>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- القسم الرابع: سجل الأحداث المباشر -->
+        <section class="card logs-section">
+            <div class="card-header logs-header">
+                <h2>📟 سجل الأحداث والتقارير (Autopsy Live Activity Logs)</h2>
+                <button class="btn-clear" onclick="clearLogs()">مسح السجل</button>
+            </div>
+            <div id="terminal-logs" class="terminal-window code-font">
+                <div class="log-entry">[SYSTEM] تم تشغيل نظام Autopsy CyberShield بنجاح.</div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>مشروع تخرج — قسم الأمن السيبراني | إعداد الطالبة: ماريا الحربي | محاكاة مستوحاة من أداة Autopsy</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
